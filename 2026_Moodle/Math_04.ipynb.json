@@ -1,0 +1,1467 @@
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "id": "e031e09f-8dbd-43ae-9a7c-239935f6d652",
+   "metadata": {},
+   "source": [
+    "### Statevectors and operators with Qiskit: `qiskit.quantum_info`"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 1,
+   "id": "9f8d2837-350a-4d48-8637-e0f26f467a97",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stderr",
+     "output_type": "stream",
+     "text": [
+      "/tmp/ipykernel_8427/1373707974.py:3: DeprecationWarning: Using Qiskit with Python 3.9 is deprecated as of the 2.1.0 release. Support for running Qiskit with Python 3.9 will be removed in the 2.3.0 release, which coincides with when Python 3.9 goes end of life.\n",
+      "  from qiskit import quantum_info as qi\n"
+     ]
+    }
+   ],
+   "source": [
+    "import numpy as np\n",
+    "from numpy import linalg as LA\n",
+    "from qiskit import quantum_info as qi"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "63808d87-336e-425e-887c-7c614729d885",
+   "metadata": {},
+   "source": [
+    "note: limiting the print precision"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 2,
+   "id": "ed4f504e-060f-4efd-8816-cfc19b4d6e93",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "array([1.1235])"
+      ]
+     },
+     "execution_count": 2,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "np.set_printoptions(precision=4)\n",
+    "np.array([1.123456789])"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "dbd82383-4f22-4e25-b0c5-0cff19e943d5",
+   "metadata": {},
+   "source": [
+    "#### a statevector of dimension $~2^{n} ~,~ n = 1, 2, \\ldots ~$ where $n$ is the number of qubits"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 3,
+   "id": "e096ced6-8a7a-438d-b91b-3ba5b1e18fd9",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Statevector([1.+0.j, 0.+0.j],\n",
+      "            dims=(2,))\n"
+     ]
+    }
+   ],
+   "source": [
+    "sv = qi.Statevector(np.array([1.0, 0.0]))\n",
+    "sv"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "cea4a430-baa7-4a19-bec1-290b7dfb47c7",
+   "metadata": {},
+   "source": [
+    "$\\bullet~$ return $n$, the number of qubits"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 4,
+   "id": "ead766f4-1849-41ca-a94d-276c7e7682da",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "1"
+      ]
+     },
+     "execution_count": 4,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "sv.num_qubits"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 5,
+   "id": "c4ca04ad-2af9-46dd-82bf-76bc7c43fcbc",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "2"
+      ]
+     },
+     "execution_count": 5,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "sv = qi.Statevector(np.array([0.0, 1.0, 0.0, 0.0]))\n",
+    "sv.num_qubits"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "577fff7b-9819-4789-a0e7-2fdcbf737560",
+   "metadata": {},
+   "source": [
+    "$\\bullet~$ get the numpy array of complex elements"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 6,
+   "id": "fc0ab1b0-7ce4-497c-b446-3c835063ba81",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "array([0.+0.j, 1.+0.j, 0.+0.j, 0.+0.j])"
+      ]
+     },
+     "execution_count": 6,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "sv.data"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "9ffcf6cb-953e-4c2d-a5a9-8a48a3a1695f",
+   "metadata": {},
+   "source": [
+    "#### an operator of dimension $~2^{n} \\times 2^{n}$"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 7,
+   "id": "61a352f3-8400-47f2-a5e5-02c06d304573",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Operator([[0.+0.j, 1.+0.j],\n",
+      "          [1.+0.j, 0.+0.j]],\n",
+      "         input_dims=(2,), output_dims=(2,))\n"
+     ]
+    }
+   ],
+   "source": [
+    "op = qi.Operator(np.array([[0.0, 1.0], [1.0, 0.0]]))\n",
+    "op"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "a64422a1-16a9-4eae-9461-c307635f38a8",
+   "metadata": {},
+   "source": [
+    "$\\bullet~$ return $n$, the number of qubits"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 8,
+   "id": "d7e8641e-f7ef-459a-88c1-0d49638868ca",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "1"
+      ]
+     },
+     "execution_count": 8,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "op.num_qubits"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "65e92699-b65a-4fe7-85a3-54cef221bd18",
+   "metadata": {},
+   "source": [
+    "$\\bullet~$ get the numpy array"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 9,
+   "id": "3b36b6db-aa65-49cc-a454-c0b8f0ef8232",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "array([[0.+0.j, 1.+0.j],\n",
+       "       [1.+0.j, 0.+0.j]])"
+      ]
+     },
+     "execution_count": 9,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "op.data"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "add9a1a0-2064-4fa0-a9c9-d31a26c13a83",
+   "metadata": {},
+   "source": [
+    "#### fix the number of dimensions to one qubit"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 10,
+   "id": "ae5dc7c1-25c6-48c1-8cc9-3db541afee40",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "n = 1\n",
+    "dims = np.power(2,n)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "ee59d8f3-8881-4430-95f5-fd994116760f",
+   "metadata": {},
+   "source": [
+    "#### a random (normalized) statevector"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 11,
+   "id": "90cd788a-0963-442c-8d01-c922be5dd32d",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Statevector([-0.675 -0.4128j,  0.5991-0.1229j],\n",
+      "            dims=(2,))\n"
+     ]
+    }
+   ],
+   "source": [
+    "rsv = qi.random_statevector(dims, seed=12345)\n",
+    "rsv"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "483bb536-aaf1-416d-ba20-41bfa2ddac68",
+   "metadata": {},
+   "source": [
+    "$\\bullet~$ check that it is normalized"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 12,
+   "id": "dae2c117-0a54-4db3-a544-189c3336e93b",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "1.0\n"
+     ]
+    }
+   ],
+   "source": [
+    "print(LA.norm(rsv))"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "0134f9b1-0ae9-43a2-bf62-48d3a0ba2e68",
+   "metadata": {},
+   "source": [
+    "#### a random unitary operator\n",
+    "\n",
+    "note: use it (with copy/paste) in Math_03"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 13,
+   "id": "5182e8b6-1486-4011-a8aa-d49f605bdbe0",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Operator([[-0.6594-0.0349j,  0.4469-0.6035j],\n",
+      "          [-0.4032-0.6335j, -0.6603-0.0117j]],\n",
+      "         input_dims=(2,), output_dims=(2,))\n"
+     ]
+    }
+   ],
+   "source": [
+    "U = qi.random_unitary(dims, seed=12345)\n",
+    "U"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 14,
+   "id": "c929e760-4995-4195-a868-ee125b57a889",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Operator([[-0.6594+0.0349j, -0.4032+0.6335j],\n",
+      "          [ 0.4469+0.6035j, -0.6603+0.0117j]],\n",
+      "         input_dims=(2,), output_dims=(2,))\n"
+     ]
+    }
+   ],
+   "source": [
+    "Udag = U.adjoint()\n",
+    "Udag"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "e62388aa-fd2d-40f9-a91b-8f635d536785",
+   "metadata": {},
+   "source": [
+    "$\\bullet~$ calculate $U U^{\\dagger}$"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 15,
+   "id": "131aa7dd-73f0-4e4c-bdd9-90ead1d62055",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Operator([[1.0000e+00+0.j, 1.2143e-16+0.j],\n",
+      "          [1.2143e-16+0.j, 1.0000e+00+0.j]],\n",
+      "         input_dims=(2,), output_dims=(2,))\n"
+     ]
+    }
+   ],
+   "source": [
+    "I = U.compose(Udag)\n",
+    "I"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "b7554076-0f59-4e6e-a264-37e463c243c5",
+   "metadata": {},
+   "source": [
+    "$\\bullet~$ calculate $U^{\\dagger} U$ "
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 16,
+   "id": "22c51a25-eb67-44bc-a70c-98b2bcc87607",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Operator([[ 1.0000e+00+0.0000e+00j, -1.0408e-17+1.1102e-16j],\n",
+      "          [-1.0408e-17-1.1102e-16j,  1.0000e+00+0.0000e+00j]],\n",
+      "         input_dims=(2,), output_dims=(2,))\n"
+     ]
+    }
+   ],
+   "source": [
+    "I = Udag.compose(U)\n",
+    "I"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "9a23c182-3305-4033-a173-c02c9aa67470",
+   "metadata": {},
+   "source": [
+    "#### ...or test directly"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 17,
+   "id": "b70440d8-9913-481f-a43e-809043b493ea",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "True"
+      ]
+     },
+     "execution_count": 17,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "U.is_unitary()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 18,
+   "id": "64de388d-5a3a-426b-a339-9c6cb473d9f7",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "<class 'qiskit.quantum_info.operators.operator.Operator'>\n"
+     ]
+    }
+   ],
+   "source": [
+    "print(type(U))"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "9b35b5bd-c722-4a33-9aa1-16b6b0530b72",
+   "metadata": {},
+   "source": [
+    "#### a random self-adjoint (Hermitian) operator\n",
+    "\n",
+    "note: use it (with copy/paste) in Math_03"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 19,
+   "id": "b83f8fca-7627-4fc9-b666-e7f1301f0507",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Operator([[-1.4238+0.j    , -0.4353+0.1296j],\n",
+      "          [-0.4353-0.1296j,  1.2637+0.j    ]],\n",
+      "         input_dims=(2,), output_dims=(2,))\n"
+     ]
+    }
+   ],
+   "source": [
+    "H = qi.random_hermitian(dims, seed=12345)\n",
+    "H"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 20,
+   "id": "7fcf99ef-27a0-4105-8942-bdd0692d76f9",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Operator([[-1.4238-0.j    , -0.4353+0.1296j],\n",
+      "          [-0.4353-0.1296j,  1.2637-0.j    ]],\n",
+      "         input_dims=(2,), output_dims=(2,))\n"
+     ]
+    }
+   ],
+   "source": [
+    "Hdag = H.adjoint()\n",
+    "Hdag"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "d778c31b-a185-4321-bca4-eb0387bd6ec5",
+   "metadata": {},
+   "source": [
+    "$\\bullet~$ \"assert\" the equality of two operators"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 21,
+   "id": "bb534f24-a47e-49fb-991d-0da1f638caf3",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "assert H == Hdag, \"not self-adjoint!\""
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 22,
+   "id": "d8d6c887-6591-476c-ad12-167ccb5cff3c",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "#assert U == Udag, \"not self-adjoint!\""
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "dc1809d4-4222-474d-9a35-55c1a51c15d6",
+   "metadata": {},
+   "source": [
+    "#### operations between operators"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 23,
+   "id": "6f7eab55-9070-452c-851c-e7edeea078c1",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "A = \n",
+      " Operator([[0.+0.j, 1.+0.j],\n",
+      "          [1.+0.j, 0.+0.j]],\n",
+      "         input_dims=(2,), output_dims=(2,))\n",
+      "B = \n",
+      " Operator([[ 1.+0.j,  0.+0.j],\n",
+      "          [ 0.+0.j, -1.+0.j]],\n",
+      "         input_dims=(2,), output_dims=(2,))\n"
+     ]
+    }
+   ],
+   "source": [
+    "A = qi.Operator(qi.Pauli('X'))\n",
+    "B = qi.Operator(qi.Pauli('Z'))\n",
+    "print(\"A = \\n\", A)\n",
+    "print(\"B = \\n\", B)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "17d0e489-9367-4196-80f1-03c70c874339",
+   "metadata": {},
+   "source": [
+    "#### tensor product $A \\otimes B$"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 24,
+   "id": "d5c7784e-efe1-489f-a84d-79d719532c44",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Operator([[ 0.+0.j,  0.+0.j,  1.+0.j,  0.+0.j],\n",
+      "          [ 0.+0.j, -0.+0.j,  0.+0.j, -1.+0.j],\n",
+      "          [ 1.+0.j,  0.+0.j,  0.+0.j,  0.+0.j],\n",
+      "          [ 0.+0.j, -1.+0.j,  0.+0.j, -0.+0.j]],\n",
+      "         input_dims=(2, 2), output_dims=(2, 2))\n"
+     ]
+    }
+   ],
+   "source": [
+    "A.tensor(B)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "641f9646-5983-4996-bc5e-e3252c637189",
+   "metadata": {},
+   "source": [
+    "$\\Rightarrow~$ note the difference with respect to `numpy.tensordot` (see Math_03)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "c343c851-f6b6-4a22-9d9a-b3784c0648b3",
+   "metadata": {},
+   "source": [
+    "#### tensor product $B \\otimes A$"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 25,
+   "id": "0b5fe2fd-6adc-4ba5-b4db-009e76d1d0b8",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Operator([[ 0.+0.j,  1.+0.j,  0.+0.j,  0.+0.j],\n",
+      "          [ 1.+0.j,  0.+0.j,  0.+0.j,  0.+0.j],\n",
+      "          [ 0.+0.j,  0.+0.j, -0.+0.j, -1.+0.j],\n",
+      "          [ 0.+0.j,  0.+0.j, -1.+0.j, -0.+0.j]],\n",
+      "         input_dims=(2, 2), output_dims=(2, 2))\n"
+     ]
+    }
+   ],
+   "source": [
+    "B.tensor(A)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "954a7d9d-24cf-4c81-8d18-b43221f1c30f",
+   "metadata": {},
+   "source": [
+    "... is the same as"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 26,
+   "id": "c7b84d87-51ee-4bf0-b8ce-8bf64bb64112",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Operator([[ 0.+0.j,  1.+0.j,  0.+0.j,  0.+0.j],\n",
+      "          [ 1.+0.j,  0.+0.j,  0.+0.j,  0.+0.j],\n",
+      "          [ 0.+0.j,  0.+0.j, -0.+0.j, -1.+0.j],\n",
+      "          [ 0.+0.j,  0.+0.j, -1.+0.j, -0.+0.j]],\n",
+      "         input_dims=(2, 2), output_dims=(2, 2))\n"
+     ]
+    }
+   ],
+   "source": [
+    "B^A"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "3f615559-94dd-42c8-9568-67b169f4ef3f",
+   "metadata": {},
+   "source": [
+    "#### left matrix multiplication $BA$"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 27,
+   "id": "27f8ea0f-2ed5-4a5d-a097-b86f1407f554",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Operator([[ 0.+0.j,  1.+0.j],\n",
+      "          [-1.+0.j,  0.+0.j]],\n",
+      "         input_dims=(2,), output_dims=(2,))\n"
+     ]
+    }
+   ],
+   "source": [
+    "A.compose(B)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "877a2af7-c74f-4a6c-a540-cf4a8708457b",
+   "metadata": {},
+   "source": [
+    "... is the same as"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 28,
+   "id": "ecb9efaf-c9eb-44f7-8ddf-72c688b62500",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Operator([[ 0.+0.j,  1.+0.j],\n",
+      "          [-1.+0.j,  0.+0.j]],\n",
+      "         input_dims=(2,), output_dims=(2,))\n"
+     ]
+    }
+   ],
+   "source": [
+    "A&B"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "315566a3-ca97-4434-8e11-33d125be3b05",
+   "metadata": {},
+   "source": [
+    "#### right matrix multiplication $AB$"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 29,
+   "id": "00bb230a-f7f7-45dd-a9de-07d7894c076b",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Operator([[ 0.+0.j, -1.+0.j],\n",
+      "          [ 1.+0.j,  0.+0.j]],\n",
+      "         input_dims=(2,), output_dims=(2,))\n"
+     ]
+    }
+   ],
+   "source": [
+    "A.dot(B)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "a902954b-d1e3-4d66-bfd6-6bb3782c71bf",
+   "metadata": {},
+   "source": [
+    "... is the same as"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 30,
+   "id": "70927a82-5d85-4e69-8b7a-5dd0ae4b7dfa",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Operator([[ 0.+0.j, -1.+0.j],\n",
+      "          [ 1.+0.j,  0.+0.j]],\n",
+      "         input_dims=(2,), output_dims=(2,))\n"
+     ]
+    }
+   ],
+   "source": [
+    "A@B"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "a64ff0f2-43ea-427a-a4da-0c4201b1b36f",
+   "metadata": {},
+   "source": [
+    "... and the same as "
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 31,
+   "id": "4030bde5-1198-44b1-a7e1-2d531fc7d471",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Operator([[ 0.+0.j, -1.+0.j],\n",
+      "          [ 1.+0.j,  0.+0.j]],\n",
+      "         input_dims=(2,), output_dims=(2,))\n"
+     ]
+    }
+   ],
+   "source": [
+    "A.compose(B, front=True)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "d16e229e-9e7e-4c8c-97f3-66a1b60d7511",
+   "metadata": {},
+   "source": [
+    "#### the identity operator"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 32,
+   "id": "18bd43ac-5778-4fbc-bd0f-4e69f2500374",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Operator([[1.+0.j, 0.+0.j],\n",
+      "          [0.+0.j, 1.+0.j]],\n",
+      "         input_dims=(2,), output_dims=(2,))\n"
+     ]
+    }
+   ],
+   "source": [
+    "I = qi.Operator(np.eye(dims))\n",
+    "I"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "a02fa400-59c3-490c-bc53-4f0c44359844",
+   "metadata": {},
+   "source": [
+    "#### linear combinations"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 33,
+   "id": "b6d7ad8b-d972-434d-a602-99e5874bc7d2",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Operator([[ 0.05+0.j,  0.5 +0.j],\n",
+      "          [ 0.5 +0.j, -0.05+0.j]],\n",
+      "         input_dims=(2,), output_dims=(2,))\n"
+     ]
+    }
+   ],
+   "source": [
+    "X = qi.Operator(qi.Pauli('X'))\n",
+    "Y = qi.Operator(qi.Pauli('Z'))\n",
+    "O = 0.5 * (X + 0.1 * Y)\n",
+    "O"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 34,
+   "id": "3bb6c939-b61c-4a6c-bd4f-f8228c1689dd",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "False"
+      ]
+     },
+     "execution_count": 34,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "O.is_unitary()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "ecfeb741-a192-4e79-b58f-f79760780563",
+   "metadata": {},
+   "source": [
+    "#### builtin tensor products between Pauli operators"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "68444667-1ec8-4e23-abb0-89c6144c05e5",
+   "metadata": {},
+   "source": [
+    "$\\bullet~ X \\otimes X$"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 35,
+   "id": "913aa056-91a2-4ec0-beee-7620c3a7ab7e",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "array([[0.+0.j, 0.+0.j, 0.+0.j, 1.+0.j],\n",
+       "       [0.+0.j, 0.+0.j, 1.+0.j, 0.+0.j],\n",
+       "       [0.+0.j, 1.+0.j, 0.+0.j, 0.+0.j],\n",
+       "       [1.+0.j, 0.+0.j, 0.+0.j, 0.+0.j]])"
+      ]
+     },
+     "execution_count": 35,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "XX = qi.Operator(qi.Pauli('XX'))\n",
+    "XX.data"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "dd860db9-4ebf-4dac-b8ba-c762a6d25c08",
+   "metadata": {},
+   "source": [
+    "$\\bullet~ Z \\otimes Z \\otimes Z$"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 36,
+   "id": "023b1c4a-bbb3-4c6f-a9ce-85d22052792e",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "array([[ 1.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,\n",
+       "         0.+0.j],\n",
+       "       [ 0.+0.j, -1.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,\n",
+       "         0.+0.j],\n",
+       "       [ 0.+0.j,  0.+0.j, -1.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,\n",
+       "         0.+0.j],\n",
+       "       [ 0.+0.j,  0.+0.j,  0.+0.j,  1.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,\n",
+       "         0.+0.j],\n",
+       "       [ 0.+0.j,  0.+0.j,  0.+0.j,  0.+0.j, -1.+0.j,  0.+0.j,  0.+0.j,\n",
+       "         0.+0.j],\n",
+       "       [ 0.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,  1.+0.j,  0.+0.j,\n",
+       "         0.+0.j],\n",
+       "       [ 0.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,  1.+0.j,\n",
+       "         0.+0.j],\n",
+       "       [ 0.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,\n",
+       "        -1.+0.j]])"
+      ]
+     },
+     "execution_count": 36,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "ZZZ = qi.Operator(qi.Pauli('ZZZ'))\n",
+    "ZZZ.data"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "f06fcd3b-a430-4ecf-8ca6-7ea8e4de0056",
+   "metadata": {},
+   "source": [
+    "$\\bullet~ X \\otimes X \\otimes Z$"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 37,
+   "id": "3d748fc6-ce75-4223-a1ca-c720e83203e4",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "array([[ 0.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,  1.+0.j,\n",
+       "         0.+0.j],\n",
+       "       [ 0.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,\n",
+       "        -1.+0.j],\n",
+       "       [ 0.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,  1.+0.j,  0.+0.j,  0.+0.j,\n",
+       "         0.+0.j],\n",
+       "       [ 0.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,  0.+0.j, -1.+0.j,  0.+0.j,\n",
+       "         0.+0.j],\n",
+       "       [ 0.+0.j,  0.+0.j,  1.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,\n",
+       "         0.+0.j],\n",
+       "       [ 0.+0.j,  0.+0.j,  0.+0.j, -1.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,\n",
+       "         0.+0.j],\n",
+       "       [ 1.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,\n",
+       "         0.+0.j],\n",
+       "       [ 0.+0.j, -1.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,  0.+0.j,\n",
+       "         0.+0.j]])"
+      ]
+     },
+     "execution_count": 37,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "XXZ = qi.Operator(qi.Pauli('XXZ'))\n",
+    "XXZ.data"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "09e430e2-ebb5-4e36-9c89-12982fb26333",
+   "metadata": {},
+   "source": [
+    "$\\bullet~$ a nice visualization (see also the notebook Qiskit)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 38,
+   "id": "69aa4a99-5e67-4337-bd92-ffef3a7f0d65",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/latex": [
+       "$$\n",
+       "\\text{X$\\otimes$X$\\otimes$Z} = \n",
+       "\\begin{bmatrix}\n",
+       "0 & 0 & 0 & 0 & 0 & 0 & 1 & 0  \\\\\n",
+       " 0 & 0 & 0 & 0 & 0 & 0 & 0 & -1  \\\\\n",
+       " 0 & 0 & 0 & 0 & 1 & 0 & 0 & 0  \\\\\n",
+       " 0 & 0 & 0 & 0 & 0 & -1 & 0 & 0  \\\\\n",
+       " 0 & 0 & 1 & 0 & 0 & 0 & 0 & 0  \\\\\n",
+       " 0 & 0 & 0 & -1 & 0 & 0 & 0 & 0  \\\\\n",
+       " 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0  \\\\\n",
+       " 0 & -1 & 0 & 0 & 0 & 0 & 0 & 0  \\\\\n",
+       " \\end{bmatrix}\n",
+       "$$"
+      ],
+      "text/plain": [
+       "<IPython.core.display.Latex object>"
+      ]
+     },
+     "execution_count": 38,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "from qiskit.visualization import array_to_latex\n",
+    "array_to_latex(XXZ, prefix=\"\\\\text{X$\\otimes$X$\\otimes$Z} = \")"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "587903da-e6f1-4236-8616-6d4d51f5ee05",
+   "metadata": {},
+   "source": [
+    "#### sparse n-qubit operator in a Pauli basis representation\n",
+    "\n",
+    "**sparse** = when in a tensor product many of the product factors are the identity I; the corresponding matrix will have many large blocks filled with zeros"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "faf99361-f50a-43b1-b6d8-5c93664e6da8",
+   "metadata": {},
+   "source": [
+    "$\\bullet~$ 1-qubit"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 39,
+   "id": "cc3c7251-5726-4da5-a257-bc793f8012a0",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "I = qi.SparsePauliOp(\"I\", coeffs=[1.+0.j])\n",
+    "X = qi.SparsePauliOp(\"X\", coeffs=[1.+0.j])\n",
+    "Y = qi.SparsePauliOp(\"Y\", coeffs=[1.+0.j])\n",
+    "Z = qi.SparsePauliOp(\"Z\", coeffs=[1.+0.j])"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 40,
+   "id": "238759fe-febe-4858-a540-b0ad521669d6",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "SparsePauliOp(['X'],\n",
+       "              coeffs=[1.+0.j])"
+      ]
+     },
+     "execution_count": 40,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "X"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "8a14029f-4b76-42e4-82a5-5596c2e79bcd",
+   "metadata": {},
+   "source": [
+    "$\\bullet~$ 2-qubit"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 41,
+   "id": "a14fe758-f04d-46ce-ba35-cbada302651c",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "SparsePauliOp(['XX', 'XX', 'XX', 'YI', 'II', 'XZ', 'XY', 'XI'],\n",
+       "              coeffs=[2.+1.j, 2.+2.j, 3.+0.j, 3.+0.j, 4.+0.j, 5.+0.j, 6.+0.j, 7.+0.j])"
+      ]
+     },
+     "execution_count": 41,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "labels = [\"XX\", \"XX\", \"XX\", \"YI\", \"II\", \"XZ\", \"XY\", \"XI\"]\n",
+    "coeffs = [2.+1.j, 2.+2.j, 3.+0.j, 3.+0.j, 4.+0.j, 5.+0.j, 6.+0.j, 7.+0.j]\n",
+    "spo = qi.SparsePauliOp(labels, coeffs)\n",
+    "spo"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 42,
+   "id": "19559efa-fd51-4b9c-b23e-cb1236734bb8",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "False"
+      ]
+     },
+     "execution_count": 42,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "spo.is_unitary()"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "dfe199d8-40eb-4566-b504-40d63c12eee4",
+   "metadata": {},
+   "source": [
+    "$\\bullet~$ example: a **dense** definition for the Hamiltonian $H = Z_{1} X_{4} + 2 Y_{0} Y_{3}$ \n",
+    "\n",
+    "note: index starts with \"0\" from right"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 43,
+   "id": "5b378f26-9e14-4135-8062-a0426edcfc67",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "SparsePauliOp(['XIIZI', 'IYIIY'],\n",
+      "              coeffs=[1.+0.j, 2.+0.j])\n"
+     ]
+    }
+   ],
+   "source": [
+    "op1 = qi.SparsePauliOp.from_list([(\"XIIZI\", 1), (\"IYIIY\", 2)])\n",
+    "print(op1)\n",
+    "#print(op1.to_matrix())"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "d70d0d32-58bd-4775-b12b-dc3772840f45",
+   "metadata": {},
+   "source": [
+    "$\\bullet~$ ... and the corresponding **sparse** definition (the identity operators are not shown)\n",
+    "\n",
+    "note: in this case we have to indicate explicitly the number of qubits"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 44,
+   "id": "78440217-4262-408e-bbe2-69eea7f6a52d",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "SparsePauliOp(['XIIZI', 'IYIIY'],\n",
+      "              coeffs=[1.+0.j, 2.+0.j])\n"
+     ]
+    }
+   ],
+   "source": [
+    "op2 = qi.SparsePauliOp.from_sparse_list([(\"ZX\", [1, 4], 1), (\"YY\", [0, 3], 2)], num_qubits=5)\n",
+    "print(op2)\n",
+    "#print(op2.to_matrix())"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "6ea19743-ef2c-4341-9578-7c82f8b3e482",
+   "metadata": {},
+   "source": [
+    "$\\bullet~$ check that the two formulations give the same operator"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 45,
+   "id": "9d477b32-b55b-4585-9bb7-1cf6d333189a",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "True"
+      ]
+     },
+     "execution_count": 45,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "op1 == op2"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "a918886c-aa18-497f-b05f-32b7f4e4a185",
+   "metadata": {},
+   "source": [
+    "$\\bullet~$ or compose the Hamiltonian from tensor products of single Pauli"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 46,
+   "id": "f54cc39a-e183-4da4-a82b-25cdfffe93d3",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "SparsePauliOp(['XIIZI', 'IYIIY'],\n",
+      "              coeffs=[1.+0.j, 2.+0.j])\n"
+     ]
+    }
+   ],
+   "source": [
+    "op3_1 = X^I^I^Z^I\n",
+    "op3_2 = I^Y^I^I^Y\n",
+    "op3 = op3_1 + 2*op3_2\n",
+    "print(op3)"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "dcbb7fd2-d044-47a4-8edb-9dc5d6f9a612",
+   "metadata": {},
+   "source": [
+    "$\\bullet~$ check that this too gives the same operator"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 47,
+   "id": "fe8c0d3f-1ea7-4e5e-8365-3cdb41a673cd",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "True"
+      ]
+     },
+     "execution_count": 47,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "op1 == op3"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "bc6798a3-9ace-4737-81c5-0b0ce5586640",
+   "metadata": {},
+   "source": [
+    "#### eigenvalues of self-adjoint (Hermitian) operators are real"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 48,
+   "id": "f819a991-953f-4972-918a-41eb2724eb75",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Operator([[-0.1681+0.j    ,  0.2632+0.2153j],\n",
+      "          [ 0.2632-0.2153j,  0.3126+0.j    ]],\n",
+      "         input_dims=(2,), output_dims=(2,))\n"
+     ]
+    }
+   ],
+   "source": [
+    "H = qi.random_hermitian(dims)\n",
+    "H"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 49,
+   "id": "2d3c6770-c034-4a96-a73c-2bd20b9859c2",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "array([[-0.1681+0.j    ,  0.2632+0.2153j],\n",
+       "       [ 0.2632-0.2153j,  0.3126+0.j    ]])"
+      ]
+     },
+     "execution_count": 49,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "Ha = H.data\n",
+    "Ha"
+   ]
+  },
+  {
+   "cell_type": "markdown",
+   "id": "822287dd-390d-411f-bdc5-641301fffea3",
+   "metadata": {},
+   "source": [
+    "note: use `numpy.linalg.eigh`"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 50,
+   "id": "3e107fad-daa3-4466-92d1-1ca8a90c94a3",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Eigenvalues: \n",
+      " [-0.3442  0.4886]\n"
+     ]
+    }
+   ],
+   "source": [
+    "w, v = LA.eigh(Ha)\n",
+    "print(\"Eigenvalues: \\n\", w)\n",
+    "#print(\"Eigenvectors: \\n\", v)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "b243b4b2-6ef8-4b8a-8f73-371aacd10f66",
+   "metadata": {},
+   "outputs": [],
+   "source": []
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "Python 3 (ipykernel)",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.13.9"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 5
+}

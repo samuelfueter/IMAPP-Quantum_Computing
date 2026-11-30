@@ -1,0 +1,186 @@
+{
+ "cells": [
+  {
+   "cell_type": "code",
+   "execution_count": 2,
+   "id": "e9bffc13-ece8-46f6-af97-45ec9c70302a",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "from qiskit import QuantumCircuit, QuantumRegister, ClassicalRegister\n",
+    "from qiskit.circuit.library import Initialize\n",
+    "from qiskit.visualization import array_to_latex\n",
+    "from qiskit import quantum_info as qi"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 13,
+   "id": "5b538b82-b0d7-4b83-95bc-34945e20cd90",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/latex": [
+       "$$\n",
+       "\n",
+       "\\begin{bmatrix}\n",
+       "0.0569873141 - 0.6454565536 i & 0.3571103015 - 0.6727633433 i  \\\\\n",
+       " \\end{bmatrix}\n",
+       "$$"
+      ],
+      "text/plain": [
+       "<IPython.core.display.Latex object>"
+      ]
+     },
+     "execution_count": 13,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "psi = qi.random_statevector(2, seed=26112026)\n",
+    "array_to_latex(psi)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 14,
+   "id": "41d96322-ee98-43c0-a897-8ea69ed83396",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "image/png": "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",
+      "text/plain": [
+       "<Figure size 370.906x117.056 with 1 Axes>"
+      ]
+     },
+     "execution_count": 14,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "qr = QuantumRegister(1)\n",
+    "qc = QuantumCircuit(qr)\n",
+    "init_gate = Initialize(psi)\n",
+    "qc.append(init_gate, qr)\n",
+    "qc.draw('mpl')"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 15,
+   "id": "8cbc40a7-4e2b-432f-93ef-fc0461fa82f3",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "from qiskit.transpiler.preset_passmanagers import generate_preset_pass_manager"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 16,
+   "id": "26fd6ac4-26d6-40f2-9b0a-ca621bb70c88",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "from qiskit_aer import Aer\n",
+    "backend = Aer.get_backend('qasm_simulator')\n",
+    "target = backend.target\n",
+    "pm = generate_preset_pass_manager(basis_gates=['id', 'rz', 'rx', 'cz', 'x', 'sx'])"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 17,
+   "id": "9d992414-2655-42b0-9b67-14b5070ae927",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/html": [
+       "<pre style=\"word-wrap: normal;white-space: pre;background: #fff0;line-height: 1.1;font-family: &quot;Courier New&quot;,Courier,monospace\">         ┌─────────────┐┌────────────┐┌────────────┐\n",
+       "q1: ─|0>─┤ Rz(0.99474) ├┤ Rx(1.7318) ├┤ Rz(1.9707) ├\n",
+       "         └─────────────┘└────────────┘└────────────┘</pre>"
+      ],
+      "text/plain": [
+       "         ┌─────────────┐┌────────────┐┌────────────┐\n",
+       "q1: ─|0>─┤ Rz(0.99474) ├┤ Rx(1.7318) ├┤ Rz(1.9707) ├\n",
+       "         └─────────────┘└────────────┘└────────────┘"
+      ]
+     },
+     "execution_count": 17,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "qc_t = pm.run(qc)\n",
+    "qc_t.draw()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 18,
+   "id": "21d38a68-cfd4-4b74-a479-9d15ac78a05e",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/latex": [
+       "$$\n",
+       "\n",
+       "\\begin{bmatrix}\n",
+       "0.0569873141 - 0.6454565536 i & 0.3571103015 - 0.6727633433 i  \\\\\n",
+       " \\end{bmatrix}\n",
+       "$$"
+      ],
+      "text/plain": [
+       "<IPython.core.display.Latex object>"
+      ]
+     },
+     "execution_count": 18,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "from qiskit.visualization import array_to_latex\n",
+    "backend = Aer.get_backend('statevector_simulator')\n",
+    "psi_f = backend.run(qc).result().get_statevector(qc)\n",
+    "array_to_latex(psi_f)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "07c69ecf-0dbf-47d2-983a-160641103541",
+   "metadata": {},
+   "outputs": [],
+   "source": []
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "Python 3 (ipykernel)",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.12.3"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 5
+}

@@ -1,0 +1,453 @@
+{
+ "cells": [
+  {
+   "cell_type": "code",
+   "execution_count": 1,
+   "id": "1f710dcb-0a9b-43d3-8ea8-75b23c21c175",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "import numpy as np\n",
+    "from numpy import linalg as LA"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 2,
+   "id": "b1bd90b9-d823-424d-894d-d287d1afa245",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "[1. 0.]\n"
+     ]
+    }
+   ],
+   "source": [
+    "v = np.array([1., 0.])\n",
+    "print(v)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 4,
+   "id": "eb53a3ac-a6b9-4631-befe-e954e4c518cd",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "[[1.]\n",
+      " [0.]]\n"
+     ]
+    }
+   ],
+   "source": [
+    "v = np.array([[1.], [0.]])\n",
+    "print(v)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 5,
+   "id": "6af50ed0-3c56-41b8-a5e5-429fbf904fe6",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "(0.5+0.4j)\n"
+     ]
+    }
+   ],
+   "source": [
+    "c = complex(0.5, 0.4)\n",
+    "print(c)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 6,
+   "id": "6980ea5a-6e24-4d45-9b05-e5a5ea29fc41",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "[[1. 0.]]\n"
+     ]
+    }
+   ],
+   "source": [
+    "vket = np.array([[1.], [0.]])\n",
+    "vbra = vket.T.conj()\n",
+    "print(vbra)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 11,
+   "id": "ccec9554-c0ec-43ea-a2ae-273267704b77",
+   "metadata": {},
+   "outputs": [],
+   "source": [
+    "from qiskit import quantum_info as qi\n",
+    "sv = qi.Statevector(np.array([1., 1., 0., 1.]))"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 12,
+   "id": "8cd2eab3-5d15-4f3f-9f65-bbe8af170335",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/latex": [
+       "$$\n",
+       "\n",
+       "\\begin{bmatrix}\n",
+       "1 & 1 & 0 & 1  \\\\\n",
+       " \\end{bmatrix}\n",
+       "$$"
+      ],
+      "text/plain": [
+       "<IPython.core.display.Latex object>"
+      ]
+     },
+     "execution_count": 12,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "from qiskit.visualization import array_to_latex\n",
+    "array_to_latex(sv)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 13,
+   "id": "5a41a611-fdb3-4830-ac65-a037eaf5f68b",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "2"
+      ]
+     },
+     "execution_count": 13,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "sv.num_qubits"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 14,
+   "id": "7587fa9b-5c54-4bdd-8fda-f7e1eb25eb55",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/latex": [
+       "$$\n",
+       "\n",
+       "\\begin{bmatrix}\n",
+       "1 & 0  \\\\\n",
+       " 0 & -1  \\\\\n",
+       " \\end{bmatrix}\n",
+       "$$"
+      ],
+      "text/plain": [
+       "<IPython.core.display.Latex object>"
+      ]
+     },
+     "execution_count": 14,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "op = qi.Operator(np.array([[1., 0.], [0., -1.]]))\n",
+    "array_to_latex(op)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 15,
+   "id": "e4b398b9-6a43-40d3-9d08-32204c17dd6b",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/plain": [
+       "True"
+      ]
+     },
+     "execution_count": 15,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "op.is_unitary()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 17,
+   "id": "ec6d15de-236e-4d11-8a32-f33e5c617849",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/latex": [
+       "$$\n",
+       "\n",
+       "\\begin{bmatrix}\n",
+       "-0.3202 - 0.6456 i & 0.6806 + 0.1321 i  \\\\\n",
+       " -0.685 - 0.1074 i & -0.5208 + 0.498 i  \\\\\n",
+       " \\end{bmatrix}\n",
+       "$$"
+      ],
+      "text/plain": [
+       "<IPython.core.display.Latex object>"
+      ]
+     },
+     "execution_count": 17,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "op = qi.random_unitary(2, seed=25112026)\n",
+    "array_to_latex(op, precision=4)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 20,
+   "id": "bc6c564c-f963-4f16-8ce3-e365fd1e8d63",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/latex": [
+       "$$\n",
+       "\n",
+       "\\begin{bmatrix}\n",
+       "1 & 0  \\\\\n",
+       " 0 & 1  \\\\\n",
+       " \\end{bmatrix}\n",
+       "$$"
+      ],
+      "text/plain": [
+       "<IPython.core.display.Latex object>"
+      ]
+     },
+     "execution_count": 20,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "array_to_latex(op.compose(op.adjoint()))"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 21,
+   "id": "e02d7331-85d8-4060-ab16-1d27f55bf605",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/latex": [
+       "$$\n",
+       "\n",
+       "\\begin{bmatrix}\n",
+       "0 & 1  \\\\\n",
+       " 1 & 0  \\\\\n",
+       " \\end{bmatrix}\n",
+       "$$"
+      ],
+      "text/plain": [
+       "<IPython.core.display.Latex object>"
+      ]
+     },
+     "execution_count": 21,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "X = qi.Operator(qi.Pauli('X'))\n",
+    "array_to_latex(X)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 22,
+   "id": "39d2d2dd-8614-44f9-9d00-d35123df9c8d",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/latex": [
+       "$$\n",
+       "\n",
+       "\\begin{bmatrix}\n",
+       "0 & - i  \\\\\n",
+       " i & 0  \\\\\n",
+       " \\end{bmatrix}\n",
+       "$$"
+      ],
+      "text/plain": [
+       "<IPython.core.display.Latex object>"
+      ]
+     },
+     "execution_count": 22,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "Y = qi.Operator(qi.Pauli('Y'))\n",
+    "array_to_latex(Y)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 23,
+   "id": "7a733942-e64b-40aa-84cd-58c6c86b50b0",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/latex": [
+       "$$\n",
+       "\n",
+       "\\begin{bmatrix}\n",
+       "1 & 0  \\\\\n",
+       " 0 & -1  \\\\\n",
+       " \\end{bmatrix}\n",
+       "$$"
+      ],
+      "text/plain": [
+       "<IPython.core.display.Latex object>"
+      ]
+     },
+     "execution_count": 23,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "Z = qi.Operator(qi.Pauli('Z'))\n",
+    "array_to_latex(Z)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 24,
+   "id": "4eefe4f3-0480-40c2-b427-bf454aea4f60",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/latex": [
+       "$$\n",
+       "\n",
+       "\\begin{bmatrix}\n",
+       "0 & 0 & 0 & - i  \\\\\n",
+       " 0 & 0 & i & 0  \\\\\n",
+       " 0 & - i & 0 & 0  \\\\\n",
+       " i & 0 & 0 & 0  \\\\\n",
+       " \\end{bmatrix}\n",
+       "$$"
+      ],
+      "text/plain": [
+       "<IPython.core.display.Latex object>"
+      ]
+     },
+     "execution_count": 24,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "array_to_latex(X.tensor(Y))"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 25,
+   "id": "b41b18a9-6ca2-4df7-ae62-978c1f238b68",
+   "metadata": {},
+   "outputs": [
+    {
+     "data": {
+      "text/latex": [
+       "$$\n",
+       "\n",
+       "\\begin{bmatrix}\n",
+       "0 & 1  \\\\\n",
+       " \\end{bmatrix}\n",
+       "$$"
+      ],
+      "text/plain": [
+       "<IPython.core.display.Latex object>"
+      ]
+     },
+     "execution_count": 25,
+     "metadata": {},
+     "output_type": "execute_result"
+    }
+   ],
+   "source": [
+    "sv0 = qi.Statevector(np.array([1., 0.]))\n",
+    "sv1 = sv0.evolve(X)\n",
+    "array_to_latex(sv1)"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "8c7befb4-2264-4790-a44d-544ee2825bc0",
+   "metadata": {},
+   "outputs": [],
+   "source": []
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "Python 3 (ipykernel)",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.12.3"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 5
+}
